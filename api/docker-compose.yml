@@ -1,0 +1,48 @@
+version: '3.8'
+
+services:
+  flashx-api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: flashx-api
+    ports:
+      - "5007:8080"
+    environment:
+      - ASPNETCORE_ENVIRONMENT=Development
+      - ASPNETCORE_URLS=http://+:8080
+      - ConnectionStrings__DefaultConnection=Host=postgres;Port=5432;Database=flashx;Username=flashx;Password=flashx123
+    depends_on:
+      - postgres
+    networks:
+      - flashx-network
+    restart: unless-stopped
+
+  postgres:
+    image: postgres:16-alpine
+    container_name: flashx-postgres
+    ports:
+      - "5432:5432"
+    environment:
+      - POSTGRES_USER=flashx
+      - POSTGRES_PASSWORD=flashx123
+      - POSTGRES_DB=flashx
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    networks:
+      - flashx-network
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U flashx"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+networks:
+  flashx-network:
+    driver: bridge
+
+volumes:
+  postgres-data:
+    driver: local
+
