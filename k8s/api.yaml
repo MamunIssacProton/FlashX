@@ -1,0 +1,103 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: flashx-api
+  namespace: flashx
+  labels:
+    app: flashx-api
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: flashx-api
+  template:
+    metadata:
+      labels:
+        app: flashx-api
+    spec:
+      containers:
+        - name: flashx-api
+          image: flashx-api:latest
+          imagePullPolicy: Never # Use local minikube image
+          ports:
+            - containerPort: 80
+          env:
+            - name: ASPNETCORE_ENVIRONMENT
+              valueFrom:
+                configMapKeyRef:
+                  name: flashx-config
+                  key: ASPNETCORE_ENVIRONMENT
+            - name: ASPNETCORE_URLS
+              value: "http://+:80"
+            - name: ConnectionStrings__Flashx
+              valueFrom:
+                secretKeyRef:
+                  name: flashx-secrets
+                  key: DB_CONNECTION_STRING
+            - name: RabbitMq__HostName
+              valueFrom:
+                configMapKeyRef:
+                  name: flashx-config
+                  key: RABBITMQ_HOST
+            - name: RabbitMq__Port
+              valueFrom:
+                configMapKeyRef:
+                  name: flashx-config
+                  key: RABBITMQ_PORT
+            - name: RabbitMq__UserName
+              valueFrom:
+                secretKeyRef:
+                  name: flashx-secrets
+                  key: RABBITMQ_USER
+            - name: RabbitMq__Password
+              valueFrom:
+                secretKeyRef:
+                  name: flashx-secrets
+                  key: RABBITMQ_PASSWORD
+            - name: RabbitMq__VirtualHost
+              valueFrom:
+                configMapKeyRef:
+                  name: flashx-config
+                  key: RABBITMQ_VHOST
+            - name: RabbitMq__ExchangeName
+              valueFrom:
+                configMapKeyRef:
+                  name: flashx-config
+                  key: RABBITMQ_EXCHANGE
+            - name: RabbitMq__QueueName
+              valueFrom:
+                configMapKeyRef:
+                  name: flashx-config
+                  key: RABBITMQ_QUEUE
+          resources:
+            requests:
+              memory: "128Mi"
+              cpu: "100m"
+            limits:
+              memory: "512Mi"
+              cpu: "500m"
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: 80
+            initialDelaySeconds: 10
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: 80
+            initialDelaySeconds: 30
+            periodSeconds: 30
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: flashx-api
+  namespace: flashx
+spec:
+  selector:
+    app: flashx-api
+  ports:
+    - port: 80
+      targetPort: 80
+  type: NodePort

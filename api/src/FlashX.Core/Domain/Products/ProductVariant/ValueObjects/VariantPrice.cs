@@ -1,3 +1,3 @@
 namespace FlashX.Core.Domain.Products.ValueObjects;
 
-public sealed record ProductPrice(decimal Value);
+public sealed record VariantPrice(decimal Value);

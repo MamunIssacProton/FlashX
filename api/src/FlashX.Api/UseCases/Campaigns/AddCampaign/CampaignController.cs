@@ -17,10 +17,10 @@ public class CampaignController : ControllerBase
     public async Task<IActionResult> Post(
         [FromRoute] Guid shopId,
         [FromForm] string title,
-        [FromForm] DateTime startAt,
         [FromForm] CampaignActionType actionType,
         [FromForm] decimal discountPercentage,
         [FromServices] IMediator mediator,
+        [FromForm] DateTime? startAt,
         [FromForm] DateTime? endAt = null
     )
     {
@@ -34,7 +34,7 @@ public class CampaignController : ControllerBase
             new AddCampaignCommand(
                 shop,
                 campaignTitle,
-                startAt,
+                startAt ?? DateTime.UtcNow.AddHours(1),
                 actionType,
                 discountPercentage,
                 endAt

@@ -1,0 +1,25 @@
+# Build results
+[Bb]in/
+[Oo]bj/
+[Dd]ebug/
+[Rr]elease/
+
+# User-specific files
+*.user
+*.suo
+*.userosscache
+
+# VS Code
+.vscode/
+
+# Rider
+.idea/
+
+# Logs
+[Ll]og/
+[Ll]ogs/
+*.log
+
+# appsettings overrides (keep templates, ignore local overrides)
+appsettings.*.local.json
+

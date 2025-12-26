@@ -38,14 +38,6 @@ public class ProductConfiguration : IEntityTypeConfiguration<Product>
             .HasConversion(v => v.Value, v => new ProductDescription(v));
 
         builder
-            .Property(x => x.Price)
-            .HasColumnName("price")
-            .IsRequired()
-            .HasConversion(v => v.Value, v => new ProductPrice(v));
-
-        builder.Property(x => x.Quantity).HasColumnName("quantity").IsRequired();
-
-        builder
             .HasMany(x => x.Variants)
             .WithOne(x => x.Product)
             .HasForeignKey(x => x.ProductId)

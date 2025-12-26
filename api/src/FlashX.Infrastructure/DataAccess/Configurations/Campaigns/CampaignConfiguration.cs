@@ -37,8 +37,15 @@ public class CampaignConfiguration : IEntityTypeConfiguration<Campaign>
         builder
             .Property(x => x.CampaignActionType)
             .HasColumnName("campaignactiontype")
-            .IsRequired();
-        builder.Property(x => x.CampaignProgress).HasColumnName("campaignprogress").IsRequired();
+            .IsRequired()
+            .HasConversion(v => v.ToString(), v => Enum.Parse<CampaignActionType>(v));
+
+        builder
+            .Property(x => x.CampaignProgress)
+            .HasColumnName("campaignprogress")
+            .IsRequired()
+            .HasConversion(v => v.ToString(), v => Enum.Parse<CampaignProgress>(v));
+
         builder
             .Property(x => x.DiscountPercentage)
             .HasColumnName("discountpercentage")

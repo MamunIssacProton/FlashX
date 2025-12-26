@@ -8,6 +8,11 @@
     <PackageVersion Include="Asp.Versioning.Mvc.ApiExplorer" Version="8.1.0" />
     <!-- MediatR - Used in all 3 projects -->
     <PackageVersion Include="MediatR" Version="12.4.1" />
+    <!-- RabbitMQ -->
+    <PackageVersion Include="RabbitMQ.Client" Version="7.0.0" />
+
+    <!-- Hosting abstractions for IHostedService -->
+    <PackageVersion Include="Microsoft.Extensions.Hosting.Abstractions" Version="9.0.0" />
 
     <!-- EF Core with PostgreSQL - Used in Infrastructure -->
     <PackageVersion Include="Microsoft.EntityFrameworkCore" Version="9.0.0" />

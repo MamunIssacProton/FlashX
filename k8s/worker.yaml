@@ -1,0 +1,70 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: flashx-worker
+  namespace: flashx
+  labels:
+    app: flashx-worker
+spec:
+  replicas: 1  # KEDA will manage this if enabled
+  selector:
+    matchLabels:
+      app: flashx-worker
+  template:
+    metadata:
+      labels:
+        app: flashx-worker
+    spec:
+      containers:
+        - name: flashx-worker
+          image: flashx-worker:latest
+          imagePullPolicy: Never  # Use local minikube image
+          env:
+            - name: ConnectionStrings__Flashx
+              valueFrom:
+                secretKeyRef:
+                  name: flashx-secrets
+                  key: DB_CONNECTION_STRING
+            - name: RabbitMq__HostName
+              valueFrom:
+                configMapKeyRef:
+                  name: flashx-config
+                  key: RABBITMQ_HOST
+            - name: RabbitMq__Port
+              valueFrom:
+                configMapKeyRef:
+                  name: flashx-config
+                  key: RABBITMQ_PORT
+            - name: RabbitMq__UserName
+              valueFrom:
+                secretKeyRef:
+                  name: flashx-secrets
+                  key: RABBITMQ_USER
+            - name: RabbitMq__Password
+              valueFrom:
+                secretKeyRef:
+                  name: flashx-secrets
+                  key: RABBITMQ_PASSWORD
+            - name: RabbitMq__VirtualHost
+              valueFrom:
+                configMapKeyRef:
+                  name: flashx-config
+                  key: RABBITMQ_VHOST
+            - name: RabbitMq__ExchangeName
+              valueFrom:
+                configMapKeyRef:
+                  name: flashx-config
+                  key: RABBITMQ_EXCHANGE
+            - name: RabbitMq__QueueName
+              valueFrom:
+                configMapKeyRef:
+                  name: flashx-config
+                  key: RABBITMQ_QUEUE
+          resources:
+            requests:
+              memory: "128Mi"
+              cpu: "100m"
+            limits:
+              memory: "256Mi"
+              cpu: "500m"
+

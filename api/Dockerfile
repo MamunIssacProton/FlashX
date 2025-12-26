@@ -28,14 +28,13 @@ RUN dotnet publish "FlashX.Api.csproj" -c Release -o /app/publish /p:UseAppHost=
 # Runtime stage
 FROM mcr.microsoft.com/dotnet/aspnet:10.0-preview AS final
 WORKDIR /app
-EXPOSE 8080
-EXPOSE 8081
+EXPOSE 80
 
 # Copy published files
 COPY --from=publish /app/publish .
 
 # Set environment variables
-ENV ASPNETCORE_URLS=http://+:8080
+ENV ASPNETCORE_URLS=http://+:80
 
 ENTRYPOINT ["dotnet", "FlashX.Api.dll"]
 

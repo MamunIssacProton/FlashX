@@ -27,5 +27,8 @@ public class ProductVariantConfiguration : IEntityTypeConfiguration<ProductVaria
             .HasConversion(v => v.Value, v => new ProductId(v));
 
         builder.Property(x => x.Name).HasColumnName("name").IsRequired();
+        builder.Property(x => x.Price).HasColumnName("price").IsRequired();
+
+        builder.Property(x => x.Quantity).HasColumnName("quantity").IsRequired();
     }
 }

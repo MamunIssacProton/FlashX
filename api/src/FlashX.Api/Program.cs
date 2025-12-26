@@ -1,9 +1,22 @@
 using FlashX.Api.DIE;
+using FlashX.Core.Options;
 
 var builder = WebApplication.CreateBuilder(args);
+
+// Configure RabbitMQ options from appsettings.json with validation
+builder
+    .Services.AddOptions<RabbitMqOptions>()
+    .BindConfiguration(RabbitMqOptions.SectionName)
+    .ValidateDataAnnotations()
+    .ValidateOnStart();
+
 builder.Services.AddPersistence(builder.Configuration);
+builder.Services.AddMessaging();
 builder.Services.AddServices();
 builder.Services.AddVersioning();
+
+// Add health checks
+builder.Services.AddHealthChecks();
 
 // Add services to the container.
 builder.Services.AddControllers();
@@ -34,7 +47,15 @@ if (app.Environment.IsDevelopment())
     });
 }
 
-app.UseHttpsRedirection();
+// In production, HTTPS is typically handled by the ingress/load balancer
+if (!app.Environment.IsDevelopment())
+{
+    app.UseHttpsRedirection();
+}
+
 app.MapControllers();
+
+// Map health check endpoint
+app.MapHealthChecks("/health");
 
 app.Run();

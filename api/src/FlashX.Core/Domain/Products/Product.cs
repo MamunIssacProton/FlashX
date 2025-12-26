@@ -10,26 +10,21 @@ public class Product
     public ShopId ShopId { get; }
     public ProductName Name { get; }
     public ProductDescription Description { get; }
-    public ProductPrice Price { get; private set; }
     public List<ProductVariant> Variants { get; private set; } = new List<ProductVariant>();
-    public int Quantity { get; private set; }
+
     public Shop Shop { get; }
 
     internal Product(
         ProductId productId,
         ShopId shopId,
         ProductName name,
-        ProductDescription description,
-        ProductPrice price,
-        int quantity
+        ProductDescription description
     )
     {
         ProductId = productId;
         ShopId = shopId;
         Name = name;
         Description = description;
-        Price = price;
-        Quantity = quantity;
         Shop = default!;
     }
 
@@ -40,39 +35,20 @@ public class Product
         Shop = default!;
         Name = default!;
         Description = default!;
-        Price = default!;
         Variants = default!;
-        Quantity = default!;
     }
 
-    public static Product Create(
-        ShopId shopId,
-        ProductName name,
-        ProductDescription description,
-        ProductPrice price,
-        int quantity
-    )
+    public static Product Create(ShopId shopId, ProductName name, ProductDescription description)
     {
-        return new Product(
-            new ProductId(Guid.NewGuid()),
-            shopId,
-            name,
-            description,
-            price,
-            quantity
-        );
+        return new Product(new ProductId(Guid.NewGuid()), shopId, name, description);
     }
 
-    public void AddVariant(VariantId variantId, string variantName)
+    public void AddVariant(VariantId variantId, string variantName, decimal price, int quantity)
     {
-        var variant = ProductVariant.Create(variantId, ProductId, variantName);
+        var variant = ProductVariant.Create(variantId, ProductId, variantName, price, quantity);
         Variants.Add(variant);
     }
 
     public void AddBulkVariants(IEnumerable<ProductVariant> variants) =>
         Variants.AddRange(variants);
-
-    public void SetProductQuantity(int quantity) => Quantity = quantity;
-
-    public void SetProductPrice(ProductPrice price) => Price = price;
 }

@@ -1,0 +1,47 @@
+# KEDA ScaledObject for RabbitMQ-based autoscaling
+# Prerequisites: Install KEDA first with:
+#   helm repo add kedacore https://kedacore.github.io/charts
+#   helm install keda kedacore/keda --namespace keda --create-namespace
+apiVersion: keda.sh/v1alpha1
+kind: TriggerAuthentication
+metadata:
+  name: rabbitmq-trigger-auth
+  namespace: flashx
+spec:
+  secretTargetRef:
+    - parameter: host
+      name: flashx-secrets
+      key: RABBITMQ_CONNECTION_STRING
+---
+apiVersion: keda.sh/v1alpha1
+kind: ScaledObject
+metadata:
+  name: flashx-worker-scaler
+  namespace: flashx
+  labels:
+    app: flashx-worker
+spec:
+  scaleTargetRef:
+    name: flashx-worker
+  # Scale to zero when queue is empty
+  minReplicaCount: 0
+  # Maximum replicas
+  maxReplicaCount: 10
+  # Cooldown before scaling down (seconds)
+  cooldownPeriod: 30
+  # How often to check queue (seconds)
+  pollingInterval: 15
+  triggers:
+    - type: rabbitmq
+      metadata:
+        # Queue to monitor
+        queueName: campaign.process.queue
+        # Scale when queue length exceeds this per replica
+        queueLength: "5"
+        # Protocol
+        protocol: amqp
+        # Mode: QueueLength or MessageRate
+        mode: QueueLength
+      authenticationRef:
+        name: rabbitmq-trigger-auth
+

@@ -12,7 +12,7 @@ public class ShopController : ControllerBase
 {
     [HttpPost("create")]
     public async Task<IActionResult> Post(
-        [FromBody] int numberOfShops,
+        [FromForm] int numberOfShops,
         [FromServices] IMediator mediator
     )
     {
