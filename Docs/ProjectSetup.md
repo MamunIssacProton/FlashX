@@ -175,4 +175,4 @@ kubectl delete namespace flashx
 3. Worker processes campaigns (applies discounts to products)
 4. All data is stored in PostgreSQL
 
-**Please feel free to contact if you need any help**
+**Please feel free to reachout at mamunaiub@hotmail.com**
